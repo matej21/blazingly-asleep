@@ -1,0 +1,11 @@
+[package]
+name = "sleep-sqlite"
+version = "0.1.0"
+description = "Transactional sleep: waits on a SQLite write lock."
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+rusqlite = { version = "0.43.0", features = ["bundled"] }
+seconds = { path = "../seconds" }
