@@ -1,0 +1,9 @@
+[package]
+name = "sleep-rs"
+version = "0.1.0"
+description = "sleep(1), rewritten in Rust. No dependencies."
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
