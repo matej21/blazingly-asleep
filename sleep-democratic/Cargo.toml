@@ -1,0 +1,13 @@
+[package]
+name = "sleep-democratic"
+version = "0.1.0"
+description = "Quorum-based timekeeping: two of three backends must agree."
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+seconds = { path = "../seconds" }
+sleep-sqlite = { path = "../sleep-sqlite" }
+sleep-audiophile = { path = "../sleep-audiophile" }
+sleep-distributed = { path = "../sleep-distributed" }
