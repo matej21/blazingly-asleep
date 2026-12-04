@@ -39,21 +39,22 @@ impl From<rusqlite::Error> for Error {
     }
 }
 
-/// Sleeps using a fresh database in the system temporary directory.
+/// Sleeps using a fresh database in the system temporary directory, removed afterwards.
 pub fn sleep(duration: Duration) -> Result<(), Error> {
-    sleep_in(&std::env::temp_dir(), duration)
+    // Declared first, so it is dropped (and deleted) after both connections close.
+    let database = TempDatabase::create(&std::env::temp_dir()).map_err(Error::Io)?;
+    sleep_on(database.path(), duration)
 }
 
-/// Sleeps using a fresh database file in `dir`; the file is removed afterwards.
-pub fn sleep_in(dir: &Path, duration: Duration) -> Result<(), Error> {
-    // Declared first, so it is dropped (and deleted) after both connections close.
-    let database = TempDatabase::create(dir).map_err(Error::Io)?;
+/// Sleeps on the existing, otherwise unused database file at `path`. Creates no files,
+/// so whoever owns `path` can delete it at any time, even mid-sleep.
+pub fn sleep_on(path: &Path, duration: Duration) -> Result<(), Error> {
     let flags = OpenFlags::SQLITE_OPEN_READ_WRITE | OpenFlags::SQLITE_OPEN_NO_MUTEX;
 
-    let holder = Connection::open_with_flags(&database.path, flags)?;
+    let holder = Connection::open_with_flags(path, flags)?;
     holder.execute_batch("BEGIN IMMEDIATE")?;
 
-    let waiter = Connection::open_with_flags(&database.path, flags)?;
+    let waiter = Connection::open_with_flags(path, flags)?;
     waiter.busy_timeout(duration)?;
     match waiter.execute_batch("BEGIN IMMEDIATE") {
         Err(rusqlite::Error::SqliteFailure(error, _)) if error.code == ErrorCode::DatabaseBusy => {
@@ -64,13 +65,14 @@ pub fn sleep_in(dir: &Path, duration: Duration) -> Result<(), Error> {
     }
 }
 
-struct TempDatabase {
+/// An empty, uniquely named database file, deleted (with any side files) on drop.
+pub struct TempDatabase {
     path: PathBuf,
 }
 
 impl TempDatabase {
-    /// Creates an empty, uniquely named file, so concurrent sleeps never share a database.
-    fn create(dir: &Path) -> io::Result<Self> {
+    /// Creates the file in `dir`, so concurrent sleeps never share a database.
+    pub fn create(dir: &Path) -> io::Result<Self> {
         static COUNTER: AtomicU64 = AtomicU64::new(0);
         let nanos = SystemTime::now()
             .duration_since(SystemTime::UNIX_EPOCH)
@@ -92,6 +94,10 @@ impl TempDatabase {
                 Err(error) => return Err(error),
             }
         }
+    }
+
+    pub fn path(&self) -> &Path {
+        &self.path
     }
 }
 

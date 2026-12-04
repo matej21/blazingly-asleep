@@ -3,22 +3,23 @@
 //! The coordinator keeps no clock of its own; it only counts votes.
 
 use std::fmt;
-use std::fs;
 use std::io;
-use std::path::{Path, PathBuf};
+use std::path::Path;
 use std::process::ExitCode;
 use std::sync::mpsc;
 use std::thread;
-use std::time::{Duration, SystemTime};
+use std::time::Duration;
+
+use sleep_sqlite::TempDatabase;
 
 const QUORUM: usize = 2;
 
-/// Each backend gets the ballot directory, for any files it needs, and the duration.
+/// Each backend gets the ballot (the SQLite database file) and the duration.
 type Backend = fn(&Path, Duration) -> Result<(), String>;
 
 const BACKENDS: [(&str, Backend); 3] = [
-    ("sqlite", |dir, d| {
-        sleep_sqlite::sleep_in(dir, d).map_err(|e| e.to_string())
+    ("sqlite", |ballot, d| {
+        sleep_sqlite::sleep_on(ballot, d).map_err(|e| e.to_string())
     }),
     ("audio", |_, d| {
         sleep_audiophile::sleep(d).map_err(|e| e.to_string())
@@ -45,7 +46,7 @@ enum Error {
 impl fmt::Display for Error {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
-            Error::Ballot(error) => write!(f, "cannot prepare the ballot directory: {error}"),
+            Error::Ballot(error) => write!(f, "cannot prepare the ballot: {error}"),
             Error::NoQuorum { failures } => write!(
                 f,
                 "no quorum: {} of {} backends failed, {QUORUM} votes needed ({})",
@@ -58,17 +59,18 @@ impl fmt::Display for Error {
 }
 
 fn sleep(duration: Duration) -> Result<(), Error> {
-    // Owned here and dropped on every return, so backends still running leave no files behind.
-    let ballot = Ballot::create().map_err(Error::Ballot)?;
+    // Created and owned here, deleted on every return. Backends create no files, so one
+    // still running after the decision cannot leave anything behind.
+    let ballot = TempDatabase::create(&std::env::temp_dir()).map_err(Error::Ballot)?;
     let (votes_tx, votes_rx) = mpsc::channel();
     for (name, backend) in BACKENDS {
         let tx = votes_tx.clone();
-        let dir = ballot.dir.clone();
+        let path = ballot.path().to_path_buf();
         thread::Builder::new()
             .name(name.into())
             .spawn(move || {
                 // The receiver is gone once the vote is decided; a late result has nowhere to go.
-                let _ = tx.send(backend(&dir, duration));
+                let _ = tx.send(backend(&path, duration));
             })
             .map_err(Error::Ballot)?;
     }
@@ -95,29 +97,4 @@ fn sleep(duration: Duration) -> Result<(), Error> {
         }
     }
     Err(Error::NoQuorum { failures })
-}
-
-/// A private directory for the SQLite backend's database, removed when the vote is over.
-struct Ballot {
-    dir: PathBuf,
-}
-
-impl Ballot {
-    fn create() -> io::Result<Self> {
-        let nanos = SystemTime::now()
-            .duration_since(SystemTime::UNIX_EPOCH)
-            .unwrap_or_default()
-            .as_nanos();
-        let dir =
-            std::env::temp_dir().join(format!("sleep-democratic-{}-{nanos}", std::process::id()));
-        fs::create_dir(&dir)?;
-        Ok(Self { dir })
-    }
-}
-
-impl Drop for Ballot {
-    fn drop(&mut self) {
-        // Nothing else can be done about a failed cleanup at this point.
-        let _ = fs::remove_dir_all(&self.dir);
-    }
 }
