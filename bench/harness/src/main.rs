@@ -5,8 +5,11 @@
 //! PLAN lines: `id<TAB>program<TAB>arg...` (program is an absolute path).
 //! OUT columns: id,wall_ns,user_us,sys_us,max_rss_kib,exit_code
 //!
+//! Children inherit the harness's environment; the caller decides what is in it.
 //! The child is created with fork(), not posix_spawn()/vfork(): with a shared address
 //! space, the kernel would fold the harness's own RSS into the child's peak RSS.
+//! CPU time and peak RSS come from wait4(), so they include any descendants the child
+//! waited for; peak RSS is the largest single process, not a sum.
 
 use std::ffi::CString;
 use std::fs;
@@ -46,10 +49,6 @@ fn main() -> ExitCode {
 
 fn run(plan_path: &str, out_path: &str) -> io::Result<()> {
     let jobs = parse_plan(&fs::read_to_string(plan_path)?)?;
-    // Every child gets the same minimal environment, so no OTEL_* or locale variable leaks in.
-    let env = [c"PATH=/usr/bin:/bin", c"LC_ALL=C"];
-    let mut envp: Vec<*const libc::c_char> = env.iter().map(|v| v.as_ptr()).collect();
-    envp.push(ptr::null());
     let dev_null = fs::OpenOptions::new()
         .read(true)
         .write(true)
@@ -58,7 +57,7 @@ fn run(plan_path: &str, out_path: &str) -> io::Result<()> {
     let mut out = io::BufWriter::new(fs::File::create(out_path)?);
     writeln!(out, "id,wall_ns,user_us,sys_us,max_rss_kib,exit_code")?;
     for job in &jobs {
-        let sample = measure(job, &envp, &dev_null)?;
+        let sample = measure(job, &dev_null)?;
         writeln!(
             out,
             "{},{},{},{},{},{}",
@@ -96,7 +95,7 @@ fn parse_plan(plan: &str) -> io::Result<Vec<Job>> {
         .collect()
 }
 
-fn measure(job: &Job, envp: &[*const libc::c_char], dev_null: &fs::File) -> io::Result<Sample> {
+fn measure(job: &Job, dev_null: &fs::File) -> io::Result<Sample> {
     use std::os::fd::AsRawFd;
 
     // Built before fork(): the child must not allocate.
@@ -106,7 +105,7 @@ fn measure(job: &Job, envp: &[*const libc::c_char], dev_null: &fs::File) -> io::
 
     let started = Instant::now();
     // SAFETY: the harness is single-threaded; the child only calls async-signal-safe
-    // functions (dup2, execve, _exit) before replacing itself.
+    // functions (dup2, execv, _exit) before replacing itself.
     let pid = unsafe { libc::fork() };
     if pid < 0 {
         return Err(io::Error::last_os_error());
@@ -116,7 +115,7 @@ fn measure(job: &Job, envp: &[*const libc::c_char], dev_null: &fs::File) -> io::
             libc::dup2(null_fd, 0);
             libc::dup2(null_fd, 1);
             libc::dup2(null_fd, 2);
-            libc::execve(job.program.as_ptr(), argv.as_ptr(), envp.as_ptr());
+            libc::execv(job.program.as_ptr(), argv.as_ptr());
             libc::_exit(127);
         }
     }
