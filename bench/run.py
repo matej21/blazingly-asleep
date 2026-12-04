@@ -21,8 +21,9 @@ import random
 import re
 import shutil
 import subprocess
-import sys
 import socket
+import sys
+import tempfile
 import time
 import urllib.parse
 from pathlib import Path
@@ -382,6 +383,8 @@ def check_behaviour(binaries: dict[str, Path], available: dict[str, Path]) -> li
         ([], "nonzero exit", lambda code, ms, out: code != 0),
     ]
     rows = []
+    temp_dir = Path(tempfile.gettempdir())
+    temp_before = set(temp_dir.glob("sleep-*"))
 
     def record(variant, check, expected, passed, exit_code, ms):
         rows.append({"variant": variant, "check": check, "expected": expected, "exit_code": exit_code,
@@ -417,6 +420,10 @@ def check_behaviour(binaries: dict[str, Path], available: dict[str, Path]) -> li
         code, ms, _ = run_once(democratic, ["1"], env)
         passed = (code == 0 and ms >= 1000) if expected_ok else code != 0
         record("sleep-democratic", check, expected, "pass" if passed else "FAIL", code, ms)
+
+    left_behind = sorted(str(p) for p in set(temp_dir.glob("sleep-*")) - temp_before)
+    record("all", "temporary files after all checks", "none left behind",
+           "FAIL" if left_behind else "pass", " ".join(left_behind), None)
 
     failed = [r for r in rows if r["result"] == "FAIL"]
     if failed:
