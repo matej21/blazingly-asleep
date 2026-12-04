@@ -1,0 +1,10 @@
+[package]
+name = "harness"
+version = "0.1.0"
+description = "Spawns one process at a time and records wall-clock, CPU time and peak RSS."
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+libc = "0.2"
