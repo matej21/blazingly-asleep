@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="980" height="460" viewBox="0 0 980 460" font-family="system-ui, -apple-system, Segoe UI, Roboto, sans-serif">
+<title>Time to sleep for one second</title>
+<rect width="980" height="460" fill="#ffffff"/>
+<text x="80" y="36" font-size="22" font-weight="600" fill="#191919">Time to sleep for one second</text>
+<text x="80" y="62" font-size="14" fill="#666666">Median wall-clock time of sleep 1 in milliseconds, 50 runs per variant</text>
+<line x1="80" x2="956" y1="388.0" y2="388.0" stroke="#c2c2c2" stroke-width="1"/>
+<text x="70" y="392.0" font-size="12" fill="#666666" text-anchor="end">0</text>
+<line x1="80" x2="956" y1="338.7" y2="338.7" stroke="#e7e7e7" stroke-width="1"/>
+<text x="70" y="342.7" font-size="12" fill="#666666" text-anchor="end">200</text>
+<line x1="80" x2="956" y1="289.3" y2="289.3" stroke="#e7e7e7" stroke-width="1"/>
+<text x="70" y="293.3" font-size="12" fill="#666666" text-anchor="end">400</text>
+<line x1="80" x2="956" y1="240.0" y2="240.0" stroke="#e7e7e7" stroke-width="1"/>
+<text x="70" y="244.0" font-size="12" fill="#666666" text-anchor="end">600</text>
+<line x1="80" x2="956" y1="190.7" y2="190.7" stroke="#e7e7e7" stroke-width="1"/>
+<text x="70" y="194.7" font-size="12" fill="#666666" text-anchor="end">800</text>
+<line x1="80" x2="956" y1="141.3" y2="141.3" stroke="#e7e7e7" stroke-width="1"/>
+<text x="70" y="145.3" font-size="12" fill="#666666" text-anchor="end">1,000</text>
+<line x1="80" x2="956" y1="92.0" y2="92.0" stroke="#e7e7e7" stroke-width="1"/>
+<text x="70" y="96.0" font-size="12" fill="#666666" text-anchor="end">1,200</text>
+<path d="M105.0,388.0 V145.1 Q105.0,141.1 109.0,141.1 H176.1 Q180.1,141.1 180.1,145.1 V388.0 Z" fill="#257de0"><title>GNU sleep: 1001.08 ms</title></path>
+<text x="142.6" y="133.1" font-size="13" fill="#191919" text-anchor="middle">1,001.08</text>
+<text x="142.6" y="412.0" font-size="13" fill="#191919" text-anchor="middle">GNU sleep</text>
+<path d="M230.2,388.0 V145.0 Q230.2,141.0 234.2,141.0 H301.3 Q305.3,141.0 305.3,145.0 V388.0 Z" fill="#257de0"><title>sleep-rs: 1001.23 ms</title></path>
+<text x="267.7" y="133.0" font-size="13" fill="#191919" text-anchor="middle">1,001.23</text>
+<text x="267.7" y="412.0" font-size="13" fill="#191919" text-anchor="middle">sleep-rs</text>
+<path d="M355.3,388.0 V144.4 Q355.3,140.4 359.3,140.4 H426.4 Q430.4,140.4 430.4,144.4 V388.0 Z" fill="#257de0"><title>sleep-enterprise: 1003.60 ms</title></path>
+<text x="392.9" y="132.4" font-size="13" fill="#191919" text-anchor="middle">1,003.60</text>
+<text x="392.9" y="412.0" font-size="13" fill="#191919" text-anchor="middle">sleep-enterprise</text>
+<path d="M480.5,388.0 V144.1 Q480.5,140.1 484.5,140.1 H551.5 Q555.5,140.1 555.5,144.1 V388.0 Z" fill="#257de0"><title>sleep-sqlite: 1005.10 ms</title></path>
+<text x="518.0" y="132.1" font-size="13" fill="#191919" text-anchor="middle">1,005.10</text>
+<text x="518.0" y="412.0" font-size="13" fill="#191919" text-anchor="middle">sleep-sqlite</text>
+<path d="M605.6,388.0 V136.8 Q605.6,132.8 609.6,132.8 H676.7 Q680.7,132.8 680.7,136.8 V388.0 Z" fill="#257de0"><title>sleep-audiophile: 1034.67 ms</title></path>
+<text x="643.1" y="124.8" font-size="13" fill="#191919" text-anchor="middle">1,034.67</text>
+<text x="643.1" y="412.0" font-size="13" fill="#191919" text-anchor="middle">sleep-audiophile</text>
+<path d="M730.7,388.0 V135.6 Q730.7,131.6 734.7,131.6 H801.8 Q805.8,131.6 805.8,135.6 V388.0 Z" fill="#257de0"><title>sleep-distributed: 1039.37 ms</title></path>
+<text x="768.3" y="123.6" font-size="13" fill="#191919" text-anchor="middle">1,039.37</text>
+<text x="768.3" y="412.0" font-size="13" fill="#191919" text-anchor="middle">sleep-distributed</text>
+<path d="M855.9,388.0 V137.0 Q855.9,133.0 859.9,133.0 H927.0 Q931.0,133.0 931.0,137.0 V388.0 Z" fill="#257de0"><title>sleep-democratic: 1033.92 ms</title></path>
+<text x="893.4" y="125.0" font-size="13" fill="#191919" text-anchor="middle">1,033.92</text>
+<text x="893.4" y="412.0" font-size="13" fill="#191919" text-anchor="middle">sleep-democratic</text>
+</svg>

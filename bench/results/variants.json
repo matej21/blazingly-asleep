@@ -1,0 +1,77 @@
+{
+  "gnu-sleep": {
+    "path": "/usr/bin/gnusleep",
+    "resolved_path": "/usr/bin/gnusleep",
+    "version": "sleep (GNU coreutils) 9.5",
+    "size_bytes": 35496,
+    "hard_links": 1,
+    "multicall": false,
+    "unavailable_reason": null
+  },
+  "sleep-rs": {
+    "path": "bench/build-tmp/bin/sleep-rs",
+    "resolved_path": "bench/build-tmp/bin/sleep-rs",
+    "version": "commit 07bfade",
+    "size_bytes": 312936,
+    "hard_links": 1,
+    "multicall": false,
+    "direct_dependencies": 0,
+    "transitive_dependencies": 0,
+    "unavailable_reason": null
+  },
+  "sleep-enterprise": {
+    "path": "bench/build-tmp/bin/sleep-enterprise",
+    "resolved_path": "bench/build-tmp/bin/sleep-enterprise",
+    "version": "commit 07bfade",
+    "size_bytes": 3132512,
+    "hard_links": 1,
+    "multicall": false,
+    "direct_dependencies": 8,
+    "transitive_dependencies": 98,
+    "unavailable_reason": null
+  },
+  "sleep-sqlite": {
+    "path": "bench/build-tmp/bin/sleep-sqlite",
+    "resolved_path": "bench/build-tmp/bin/sleep-sqlite",
+    "version": "commit 07bfade",
+    "size_bytes": 2393592,
+    "hard_links": 1,
+    "multicall": false,
+    "direct_dependencies": 2,
+    "transitive_dependencies": 15,
+    "unavailable_reason": null
+  },
+  "sleep-audiophile": {
+    "path": "bench/build-tmp/bin/sleep-audiophile",
+    "resolved_path": "bench/build-tmp/bin/sleep-audiophile",
+    "version": "commit 07bfade",
+    "size_bytes": 317600,
+    "hard_links": 1,
+    "multicall": false,
+    "direct_dependencies": 1,
+    "transitive_dependencies": 1,
+    "unavailable_reason": null
+  },
+  "sleep-distributed": {
+    "path": "bench/build-tmp/bin/sleep-distributed",
+    "resolved_path": "bench/build-tmp/bin/sleep-distributed",
+    "version": "commit 07bfade",
+    "size_bytes": 857288,
+    "hard_links": 1,
+    "multicall": false,
+    "direct_dependencies": 2,
+    "transitive_dependencies": 44,
+    "unavailable_reason": null
+  },
+  "sleep-democratic": {
+    "path": "bench/build-tmp/bin/sleep-democratic",
+    "resolved_path": "bench/build-tmp/bin/sleep-democratic",
+    "version": "commit 07bfade",
+    "size_bytes": 2968384,
+    "hard_links": 1,
+    "multicall": false,
+    "direct_dependencies": 4,
+    "transitive_dependencies": 60,
+    "unavailable_reason": null
+  }
+}

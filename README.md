@@ -21,6 +21,69 @@ Unplugging your speakers no longer prevents the passage of time, provided Redis 
 ## Results
 
 <!-- results:begin -->
+![Time to sleep for one second](bench/results/chart.svg)
+
+### Runtime
+
+50 measured runs per variant and per case. "vs GNU" compares medians. CPU time and peak RSS are medians over the `sleep 1` runs and come from `wait4()` on the measured process, so they would include any child process it waited for; none of the variants starts one.
+
+| Variant | Required infrastructure | `sleep 1` median | vs GNU | `sleep 1` p95 | `sleep 0` median | vs GNU | `sleep 0` p95 | CPU time (user + sys) | Peak RSS |
+|---|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| GNU sleep | None | 1,001.08 ms | – | 1,001.81 ms | 0.875 ms | – | 1.475 ms | 816 µs | 1,748 KiB |
+| sleep-rs | None | 1,001.23 ms | +0.14 ms (1.00×) | 1,001.83 ms | 0.926 ms | +0.051 ms (1.06×) | 1.556 ms | 1,002 µs | 1,932 KiB |
+| sleep-enterprise | None (an OTLP collector is optional) | 1,003.60 ms | +2.52 ms (1.00×) | 1,004.22 ms | 2.959 ms | +2.084 ms (3.38×) | 4.358 ms | 2,141 µs | 4,556 KiB |
+| sleep-sqlite | Writable temporary directory | 1,005.10 ms | +4.02 ms (1.00×) | 1,006.98 ms | 1.695 ms | +0.820 ms (1.94×) | 2.526 ms | 3,095 µs | 4,150 KiB |
+| sleep-audiophile | Audio output | 1,034.67 ms | +33.59 ms (1.03×) | 1,053.27 ms | 42.598 ms | +41.723 ms (48.68×) | 121.953 ms | 14,446 µs¹ | 8,244 KiB¹ |
+| sleep-distributed | Redis | 1,039.37 ms | +38.28 ms (1.04×) | 1,096.16 ms | 1.029 ms | +0.154 ms (1.18×) | 1.774 ms | 1,428 µs² | 2,632 KiB² |
+| sleep-democratic | 2 of 3 backends (SQLite, audio output, Redis) | 1,033.92 ms | +32.84 ms (1.03×) | 1,041.60 ms | 3.879 ms | +3.004 ms (4.43×) | 5.076 ms | 15,924 µs³ | 10,302 KiB³ |
+
+¹ The client process only. The sound server, which mixes and plays the silence in its own process, is not included.  
+² The client process only. The Redis server's CPU time and memory are not included.  
+³ One process: the three backends run as threads inside it, so these figures include all three clients. It starts no child processes. The Redis server and the sound server are not included.
+
+### Build
+
+| Variant | Binary size (stripped) | Clean release build, median of 3 | Direct dependencies | Transitive dependencies |
+|---|---:|---:|---:|---:|
+| GNU sleep | 35,496 B (standalone binary) | N/A | N/A | N/A |
+| sleep-rs | 312,936 B (8.8×) | 1.92 s | 0 | 0 |
+| sleep-enterprise | 3,132,512 B (88.2×) | 67.64 s | 8 | 98 |
+| sleep-sqlite | 2,393,592 B (67.4×) | 37.12 s | 2 | 15 |
+| sleep-audiophile | 317,600 B (8.9×) | 2.12 s | 1 | 1 |
+| sleep-distributed | 857,288 B (24.2×) | 21.51 s | 2 | 44 |
+| sleep-democratic | 2,968,384 B (83.6×) | 57.10 s | 4 | 60 |
+
+Dependencies are counted with `cargo tree` for the host target: direct ones are listed in the crate's `Cargo.toml` (workspace crates included), transitive ones are every crate built, build dependencies and proc macros included.
+
+### How many times could you have run `sleep 1` while compiling it?
+
+| Variant | Clean release build, median | Its own `sleep 1`, median | Complete `sleep 1` runs per build |
+|---|---:|---:|---:|
+| sleep-rs | 1,919 ms | 1,001.23 ms | **1** (1.92) |
+| sleep-enterprise | 67,637 ms | 1,003.60 ms | **67** (67.39) |
+| sleep-sqlite | 37,124 ms | 1,005.10 ms | **36** (36.94) |
+| sleep-audiophile | 2,124 ms | 1,034.67 ms | **2** (2.05) |
+| sleep-distributed | 21,510 ms | 1,039.37 ms | **20** (20.70) |
+| sleep-democratic | 57,102 ms | 1,033.92 ms | **55** (55.23) |
+
+### Environment of this run
+
+- Run: 2026-12-04T16:05:21+00:00 to 2026-12-04T16:21:40+00:00 (UTC), repository at 07bfade
+- Machine: HP ZBook Firefly 14 inch G11 A Mobile Workstation PC, AMD Ryzen 7 PRO 8840HS w/ Radeon 780M Graphics, 16 logical CPUs
+- CPUs used: 1 logical CPU (8); SMT sibling 9 outside the affinity mask
+- Isolation from other load: exclusive reservation of one physical core (2 vCPUs, one SMT pair) out of a pool of CPUs 8-15; the benchmark ran on one thread of it and the sibling thread was held idle; desktop and user services were confined to CPUs outside active reservations; the Redis container was allowed on CPUs 8-15
+- CPU frequency governor: powersave; boost: 1; on AC power: True
+- Load average at start: 2.33, 3.50, 3.12
+- OS: Ubuntu 25.10, Linux 6.17.0-41-generic, ldd (Ubuntu GLIBC 2.42-0ubuntu3.1) 2.42
+- Rust: rustc 1.95.0 (59807616e 2026-04-14) (LLVM 22.1.2), cargo 1.95.0 (f2d3ce0bd 2026-03-21), target x86_64-unknown-linux-gnu
+- Python: 3.13.7
+- Audio: ALSA `default` device; sound server: PipeWire (libpipewire 1.4.7)
+- Redis: Redis 8.12.0 (loopback)
+- Environment of the measured processes: `LC_ALL`, `PATH`, `REDIS_URL`, `XDG_RUNTIME_DIR`
+- GNU sleep: `/usr/bin/gnusleep`, sleep (GNU coreutils) 9.5, 35,496 bytes, standalone binary
+- `sleep` on `PATH` is not GNU: `/usr/bin/sleep` → `/usr/lib/cargo/bin/coreutils/sleep`, /usr/bin/sleep (uutils coreutils) 0.2.2, 10,832,184 bytes, a multicall binary with 115 hard links. It is not part of this comparison.
+- Settings: 5 warm-up + 50 measured runs per variant and case, 3 clean builds per Rust variant, shuffle seed 1297223296
+- Lowest peak RSS the harness can report (a do-nothing static binary): 512 KiB
 <!-- results:end -->
 
 ## Usage
