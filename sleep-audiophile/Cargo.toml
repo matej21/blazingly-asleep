@@ -1,0 +1,10 @@
+[package]
+name = "sleep-audiophile"
+version = "0.1.0"
+description = "Hardware-accelerated silence: sleeps by playing it."
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+seconds = { path = "../seconds" }
