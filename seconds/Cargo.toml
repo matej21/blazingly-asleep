@@ -1,0 +1,9 @@
+[package]
+name = "seconds"
+version = "0.1.0"
+description = "Duration parsing and the command line shared by the backend sleeps."
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]

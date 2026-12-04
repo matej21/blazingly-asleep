@@ -1,6 +1,15 @@
 [workspace]
 resolver = "3"
-members = ["sleep-rs", "sleep-enterprise", "bench/harness"]
+members = [
+    "sleep-rs",
+    "sleep-enterprise",
+    "seconds",
+    "sleep-sqlite",
+    "sleep-audiophile",
+    "sleep-distributed",
+    "sleep-democratic",
+    "bench/harness",
+]
 
 [workspace.package]
 edition = "2024"
