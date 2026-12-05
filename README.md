@@ -130,3 +130,7 @@ $ REDIS_URL=redis://127.0.0.1:6379 python3 bench/run.py
 ```
 
 `bench/run.py --help` lists the options (number of runs, warm-up, clean builds, seed). For stable numbers, run it on CPUs that nothing else uses.
+
+## License
+
+Licensed under either of [Apache License, Version 2.0](LICENSE-APACHE) or [MIT license](LICENSE-MIT) at your option.
